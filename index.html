@@ -1,0 +1,891 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>EKO Admin — Patient Registration</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <!-- Chart.js CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+  <style>
+    
+    body { font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial; background:#0b0d10; color:#e9eef8; margin:0; }
+    .muted { color: rgba(255,255,255,0.6); }
+    .small { font-size: 0.85rem; }
+    .bold { font-weight: 700; }
+    .nav .logout-link{ display:block; margin-top:12px; background:transparent; color:inherit; padding:10px 14px; border-radius:8px; }
+    .nav .logout-link:focus, .nav .logout-link:hover{opacity:0.95}
+    .table tbody tr:hover{background:rgba(255,255,255,0.02)}
+    .chart-wrap canvas{width:100% !important;height:200px !important}
+
+    .auth-screen { display:flex; align-items:center; justify-content:center; min-height:100vh; padding:20px; box-sizing:border-box; }
+    .auth-card { display:flex; background:#0f1720; border-radius:12px; overflow:hidden; width:100%; max-width:980px; }
+    .auth-left{ padding:28px; width:48%; border-right:1px solid rgba(255,255,255,0.02); }
+    .auth-right{ padding:28px; width:52%; display:flex; flex-direction:column; gap:10px; }
+    .logo { font-weight:800; font-size:34px; letter-spacing:1px; }
+    .auth-brand h1{ margin:0 0 6px 0; }
+    .auth-images .img{ background:rgba(255,255,255,0.02); margin:8px 0; padding:10px; border-radius:8px; }
+    .login-form .label-text{ display:block; margin-bottom:6px; color:#aeb7c9; font-size:0.9rem; }
+    .login-form input{ width:100%; padding:10px 12px; border-radius:8px; border:1px solid rgba(255,255,255,0.04); background:transparent; color:inherit; }
+    .btn { padding:8px 14px; border-radius:8px; cursor:pointer; border:none; font-weight:600; }
+    .btn.primary { background:#0d6efd; color:white; }
+    .btn.ghost { background:transparent; color:#cdd7eb; border:1px solid rgba(255,255,255,0.04); }
+    .error { color:#ff6b6b; margin-top:8px; min-height:18px; }
+
+    
+    .card.no-pad { padding: 0; overflow: hidden; border-radius:12px; background:#0c1116; box-shadow: 0 6px 20px rgba(2,6,23,0.6); margin:20px; }
+    .card { background:#0c1116; padding:18px; border-radius:12px; margin:16px 0; box-shadow: 0 6px 20px rgba(2,6,23,0.6); }
+
+   
+    .form-header {
+      background-color: #0d6efd; /* Bright Blue */
+      color: white;
+      padding: 15px 24px;
+      font-weight: 600;
+      font-size: 1.1rem;
+      text-align: center;
+    }
+
+    
+    .form-container { padding: 24px; }
+
+   
+    .form-label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 500;
+      color: rgba(255,255,255,0.85);
+      margin-bottom: 6px;
+    }
+    .required { color: #dc3545; margin-left: 2px; }
+
+   
+    .form-control, .form-select, input[type="text"], input[type="number"], input[type="email"], textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 6px;
+      border: 1px solid rgba(255,255,255,0.08);
+      background: rgba(255,255,255,0.02);
+      color: white;
+      font-size: 0.95rem;
+      outline: none;
+      transition: border-color 0.2s;
+      box-sizing: border-box;
+    }
+    .form-control:focus, .form-select:focus {
+      border-color: #0d6efd;
+      background: rgba(255,255,255,0.03);
+    }
+    textarea.form-control { resize: vertical; min-height:120px; }
+
+    
+    .row { display: flex; flex-wrap: wrap; margin: 0 -10px; margin-bottom: 16px; }
+    .col-md-2 { flex: 0 0 16.66%; max-width: 16.66%; padding: 0 10px; box-sizing:border-box; }
+    .col-md-3 { flex: 0 0 25%; max-width: 25%; padding: 0 10px; box-sizing:border-box; }
+    .col-md-4 { flex: 0 0 33.33%; max-width: 33.33%; padding: 0 10px; box-sizing:border-box; }
+    .col-md-6 { flex: 0 0 50%; max-width: 50%; padding: 0 10px; box-sizing:border-box; }
+    .col-md-8 { flex: 0 0 66.66%; max-width: 66.66%; padding: 0 10px; box-sizing:border-box; }
+    .col-md-12 { flex: 0 0 100%; max-width: 100%; padding: 0 10px; box-sizing:border-box; }
+
+    
+    .upload-area {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      height: 100%;
+    }
+    .circle-upload {
+      width: 140px;
+      height: 140px;
+      background: rgba(255,255,255,0.02);
+      border-radius: 50%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      border: 2px dashed rgba(255,255,255,0.06);
+      margin-bottom: 8px;
+    }
+    .circle-upload:hover { background: rgba(255,255,255,0.03); border-color: #0d6efd; }
+    .circle-upload span { font-size: 0.8rem; color: #aaa; margin-top: 4px; }
+
+    
+    .section-title {
+      font-size: 1rem;
+      font-weight: 600;
+      margin-top: 20px;
+      margin-bottom: 15px;
+      border-bottom: 1px solid rgba(255,255,255,0.04);
+      padding-bottom: 8px;
+    }
+
+   
+    .toggle-wrap { display: flex; align-items: center; gap: 10px; height: 42px; }
+    .switch { position: relative; display: inline-block; width: 40px; height: 22px; }
+    .switch input { opacity: 0; width: 0; height: 0; }
+    .slider { position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0; background-color: #555; transition: .4s; border-radius: 34px; }
+    .slider:before { position: absolute; content: ""; height: 16px; width: 16px; left: 3px; bottom: 3px; background-color: white; transition: .4s; border-radius: 50%; }
+    input:checked + .slider { background-color: #0d6efd; }
+    input:checked + .slider:before { transform: translateX(18px); }
+
+    
+    .captcha-box { background: rgba(255,255,255,0.03); padding: 8px 16px; letter-spacing: 3px; font-weight: bold; border-radius: 4px; display: inline-block; margin-right: 10px; color: #e6eefc; }
+    .form-actions { display: flex; justify-content: flex-end; gap: 12px; margin-top: 20px; padding-top: 20px; border-top: 1px solid rgba(255,255,255,0.04); }
+    
+    .btn-verify { background: #0d6efd; color: white; border: none; padding: 10px 20px; border-radius: 6px; cursor: pointer; }
+    .btn-reset { background: white; color: #333; border: none; padding: 10px 24px; border-radius: 6px; font-weight: 600; cursor: pointer; }
+    .btn-save { background: #6c757d; color: white; border: none; padding: 10px 24px; border-radius: 6px; font-weight: 600; cursor: pointer; } 
+    .btn-save.primary { background: #6c757d; } 
+    .btn-print { background: #198754; color: white; border: none; padding: 10px 24px; border-radius: 6px; font-weight: 600; cursor: pointer; }
+
+    /* Table */
+    .table { width:100%; border-collapse: collapse; margin-top:12px; }
+    .table thead th{ text-align:left; padding:10px; font-size:0.9rem; border-bottom:1px solid rgba(255,255,255,0.04); color:#cfe1ff; }
+    .table tbody td{ padding:10px; border-bottom:1px dashed rgba(255,255,255,0.02); font-size:0.95rem; color:#dbe8ff; }
+
+    
+    .app { display:flex; min-height:100vh; }
+    .sidebar { width:240px; background:#071026; padding:20px; box-sizing:border-box; color:#dbe8ff; }
+    .main { flex:1; padding:20px; box-sizing:border-box; }
+    .topbar { display:flex; justify-content:space-between; align-items:center; gap:16px; margin-bottom:12px; }
+    .search input { padding:8px 12px; border-radius:8px; border:1px solid rgba(255,255,255,0.04); background:rgba(255,255,255,0.02); color:inherit; width:320px; }
+    .top-actions { display:flex; align-items:center; gap:10px; }
+    .icon-btn { background:transparent; border:none; color:inherit; font-size:18px; cursor:pointer; padding:8px; border-radius:8px; }
+    .profile { display:flex; align-items:center; gap:8px; }
+    .avatar { width:40px; height:40px; border-radius:8px; background:#0d6efd; display:flex; align-items:center; justify-content:center; font-weight:800; color:white; }
+
+    .kpis { display:flex; gap:12px; margin-bottom:18px; }
+    .kpi { padding:12px; flex:1; border-radius:10px; background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01)); }
+    .kpi-value { font-size:1.6rem; font-weight:700; margin-top:8px; color:#eaf4ff; }
+
+    .grid-2 { display:grid; grid-template-columns: 1fr 360px; gap:16px; align-items:start; }
+    .status-list { display:flex; gap:8px; justify-content:space-between; }
+    .status-item { background: rgba(255,255,255,0.02); padding:12px; border-radius:8px; text-align:center; flex:1; }
+
+    .footer-info { margin-top:20px; display:flex; justify-content:space-between; color:rgba(255,255,255,0.6); font-size:0.9rem; }
+
+    @media (max-width: 980px) {
+      .grid-2 { grid-template-columns: 1fr; }
+      .sidebar { display:none; }
+      .auth-card{ flex-direction:column; width:100%; }
+    }
+    @media (max-width: 768px) {
+      .col-md-2, .col-md-3, .col-md-4, .col-md-6, .col-md-8 { flex: 0 0 100%; max-width: 100%; }
+      .upload-area { margin-bottom: 20px; order: -1; }
+      .search input { width: 100%; }
+    }
+  </style>
+</head>
+<body>
+  <div id="loginScreen" class="auth-screen">
+    <div class="auth-card">
+      <div class="auth-left">
+        <div class="auth-brand">
+          <div class="logo">EKO</div>
+          <div class="brand-text">
+            <h1>Identify Yourself</h1>
+            <p class="muted">Sign-in to continue</p>
+          </div>
+        </div>
+        <div class="auth-images">
+          <div class="img img-1">Reception</div>
+          <div class="img img-2">Scanner</div>
+          <div class="img img-3">Lab</div>
+          <div class="img img-4">Waiting</div>
+        </div>
+      </div>
+      <div class="auth-right">
+        <form id="loginForm" class="login-form" autocomplete="off">
+          <div class="logo-small">EKO</div>
+          <h2>Welcome back</h2>
+          <div class="muted">Enter your credentials to access the admin panel</div>
+          <label class="field" for="loginUser">
+            <span class="label-text">User Name</span>
+            <input id="loginUser" type="text" autocomplete="username" required />
+          </label>
+          <label class="field" for="loginPass">
+            <span class="label-text">Password</span>
+            <input id="loginPass" type="password" autocomplete="current-password" required />
+          </label>
+          <div class="auth-actions" style="display:flex; gap:8px;">
+            <button type="submit" class="btn primary">Submit</button>
+            <button type="button" id="demoFill" class="btn ghost">Fill Demo</button>
+          </div>
+          <div id="loginError" class="error"></div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div id="appShell" class="app" hidden>
+    <aside class="sidebar">
+      <div class="brand" style="display:flex; gap:10px; align-items:center; margin-bottom:12px;">
+        <div class="logo">EKO</div>
+        <div><h1 style="margin:0; font-size:18px;">EKO</h1><p class="muted" style="margin:0;">Since 1989</p></div>
+      </div>
+      <nav class="nav">
+        <a href="#dashboard" data-route="dashboard" class="nav-link">Dashboard</a>
+        <a href="#patient" data-route="patient" class="nav-link">Patient Reg</a>
+        <a href="#inquiry" data-route="inquiry" class="nav-link">Inquiry</a>
+        <a href="#bill" data-route="bill" class="nav-link">Bill List</a>
+        <a href="#collection" data-route="collection" class="nav-link">Collection</a>
+        <a href="#mis" data-route="mis" class="nav-link">MIS Reports</a>
+        <a href="#settings" data-route="settings" class="nav-link">Settings</a>
+        <a href="#logout" id="logoutBtn" class="nav-link logout-link" role="button">Logout</a>
+      </nav>
+    </aside>
+
+    <main class="main">
+      <div class="topbar">
+        <div class="search">
+          <input id="globalSearch" placeholder="Search patient, sample ID, test..." />
+        </div>
+        <div class="top-actions">
+          <button id="notifBtn" class="icon-btn" title="Notifications">🔔</button>
+          <button id="addPatientBtn" class="btn primary">+ Add Patient</button>
+          <div class="profile">
+            <div class="avatar">A</div>
+            <div class="profile-meta">
+              <div class="name">Admin</div>
+              <div class="role muted">Superuser</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <section id="page-container">
+        
+        <section id="page-dashboard" class="page" data-title="Dashboard">
+          <section class="kpis">
+            <div class="card kpi">
+              <div class="kpi-title">Today's Samples</div>
+              <div class="kpi-value" id="samplesCount">0</div>
+              <div class="kpi-change"><span class="up">+0%</span> <span class="muted">vs yesterday</span></div>
+            </div>
+            <div class="card kpi">
+              <div class="kpi-title">Pending Reports</div>
+              <div class="kpi-value" id="pendingCount">0</div>
+              <div class="kpi-change"><span class="down">-0%</span> <span class="muted">vs last week</span></div>
+            </div>
+            <div class="card kpi">
+              <div class="kpi-title">Completed Today</div>
+              <div class="kpi-value" id="completedCount">0</div>
+              <div class="kpi-change"><span class="up">+0%</span> <span class="muted">on time</span></div>
+            </div>
+            <div class="card kpi">
+              <div class="kpi-title">Today's Revenue</div>
+              <div class="kpi-value" id="revenueValue">₹0</div>
+              <div class="kpi-change"><span class="up">+0%</span> <span class="muted">vs last week</span></div>
+            </div>
+          </section>
+          <section class="grid-2">
+            <div>
+              <div class="card">
+                <div class="card-head"><h3>Live Sample Status</h3></div>
+                <div class="status-list">
+                  <div class="status-item"><h3 id="processingCount">0</h3><p>Processing</p></div>
+                  <div class="status-item"><h3 id="pendingCountSmall">0</h3><p>Pending</p></div>
+                  <div class="status-item"><h3 id="completedCountSmall">0</h3><p>Completed</p></div>
+                </div>
+              </div>
+              <div class="card" style="margin-top:16px">
+                <h3>Pending Reports</h3>
+                <div class="pending-list" id="pendingList">No pending reports</div>
+              </div>
+            </div>
+            <aside>
+              <div class="card chart-wrap" style="height:260px;">
+                <div class="card-head"><h3>Daily Revenue</h3></div>
+                <canvas id="revenueCanvas" width="360" height="200"></canvas>
+              </div>
+            </aside>
+          </section>
+        </section>
+
+        <section id="page-patient" class="page" data-title="Patient Registration" hidden>
+          <div class="card no-pad">
+            <div class="form-header">Patient Registration</div>
+            
+            <form class="form-container">
+              <div class="row">
+                <div class="col-md-8">
+                  <div class="row">
+                    <div class="col-md-12">
+                      <label class="form-label">Patient Id <span class="required">*</span></label>
+                      <input type="text" class="form-control" placeholder="Auto Generated" disabled style="background:#333">
+                    </div>
+                  </div>
+
+                  <div class="row">
+                    <div class="col-md-2">
+                      <label class="form-label">Title <span class="required">*</span></label>
+                      <select class="form-select">
+                        <option>Mr.</option>
+                        <option>Mrs.</option>
+                        <option>Ms.</option>
+                      </select>
+                    </div>
+                    <div class="col-md-4">
+                      <label class="form-label">&nbsp;</label>
+                      <input type="text" class="form-control" placeholder="First Name">
+                    </div>
+                    <div class="col-md-3">
+                      <label class="form-label">&nbsp;</label>
+                      <input type="text" class="form-control" placeholder="Middle Name">
+                    </div>
+                    <div class="col-md-3">
+                      <label class="form-label">&nbsp;</label>
+                      <input type="text" class="form-control" placeholder="Last Name">
+                    </div>
+                  </div>
+
+                  <div class="row">
+                    <div class="col-md-4">
+                      <label class="form-label">Age <span class="required">*</span></label>
+                      <input type="number" class="form-control">
+                    </div>
+                    <div class="col-md-4">
+                      <label class="form-label">Sex <span class="required">*</span></label>
+                      <select class="form-select">
+                        <option>Select</option>
+                        <option>Male</option>
+                        <option>Female</option>
+                      </select>
+                    </div>
+                    <div class="col-md-4">
+                      <label class="form-label">Blood Group <span class="required">*</span></label>
+                      <select class="form-select">
+                        <option>Select</option>
+                        <option>A+</option>
+                        <option>O+</option>
+                      </select>
+                    </div>
+                  </div>
+
+                  <div class="row">
+                    <div class="col-md-4">
+                      <label class="form-label">DOB <span class="required">*</span></label>
+                      <input type="date" class="form-control">
+                    </div>
+                    <div class="col-md-4">
+                      <label class="form-label">Weight (kg) <span class="required">*</span></label>
+                      <input type="number" class="form-control">
+                    </div>
+                    <div class="col-md-4">
+                      <label class="form-label">Height (cm) <span class="required">*</span></label>
+                      <input type="number" class="form-control">
+                    </div>
+                  </div>
+
+                  <div class="row">
+                    <div class="col-md-6">
+                      <label class="form-label">Guardian's Name <span class="required">*</span></label>
+                      <div style="display:flex; gap:8px;">
+                        <select class="form-select" style="width:70px"><option>Mr.</option></select>
+                        <input type="text" class="form-control" placeholder="Guardian's Name">
+                      </div>
+                    </div>
+                    <div class="col-md-6">
+                      <label class="form-label">Discount Category <span class="required">*</span></label>
+                      <select class="form-select"><option>General</option><option>Staff</option></select>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="col-md-4 upload-area">
+                  <div class="circle-upload" id="uploadTrigger">
+                    <span>Upload</span>
+                    <div style="font-size:24px; color:rgba(255,255,255,0.5)">📷</div>
+                  </div>
+                  <div class="muted small">Upload image</div>
+                </div>
+              </div>
+
+              <div class="row">
+                <div class="col-md-6">
+                  <div class="section-title">Address & Contact</div>
+                  
+                  <div class="row">
+                    <div class="col-md-6">
+                      <label class="form-label">House No <span class="required">*</span></label>
+                      <input type="text" class="form-control">
+                    </div>
+                    <div class="col-md-6">
+                      <label class="form-label">Road/Lane <span class="required">*</span></label>
+                      <input type="text" class="form-control">
+                    </div>
+                  </div>
+                  
+                  <div class="row">
+                    <div class="col-md-12">
+                      <label class="form-label">Landmark <span class="required">*</span></label>
+                      <input type="text" class="form-control">
+                    </div>
+                  </div>
+
+                  <div class="row">
+                    <div class="col-md-6">
+                      <label class="form-label">City <span class="required">*</span></label>
+                      <input type="text" class="form-control">
+                    </div>
+                    <div class="col-md-6">
+                      <label class="form-label">PIN Code <span class="required">*</span></label>
+                      <input type="text" class="form-control">
+                    </div>
+                  </div>
+
+                  <div class="row">
+                    <div class="col-md-8">
+                      <label class="form-label">Contact No <span class="required">*</span></label>
+                      <input type="text" class="form-control" id="contactNo">
+                    </div>
+                    <div class="col-md-4">
+                      <label class="form-label">&nbsp;</label>
+                      <div class="toggle-wrap">
+                        <label class="switch">
+                          <input type="checkbox">
+                          <span class="slider"></span>
+                        </label>
+                        <span class="small muted">Patient Card</span>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="row">
+                    <div class="col-md-12">
+                      <label class="form-label">Email ID <span class="required">*</span></label>
+                      <input type="email" class="form-control">
+                    </div>
+                  </div>
+
+                  <div class="row" style="align-items: flex-end;">
+                    <div class="col-md-6">
+                       <label class="form-label">Verify Captcha <span class="required">*</span></label>
+                       <div style="display:flex; align-items:center;">
+                         <span class="captcha-box" id="captchaBox">YU1H9</span>
+                         <span id="captchaRefresh" style="cursor:pointer; font-size:18px;">↻</span>
+                       </div>
+                    </div>
+                    <div class="col-md-6" style="display:flex; gap:8px">
+                       <input type="text" class="form-control" placeholder="Enter captcha code" id="captchaInput">
+                       <button type="button" class="btn-verify" id="verifyCaptchaBtn">Verify</button>
+                    </div>
+                  </div>
+
+                </div>
+
+                <div class="col-md-6">
+                  <div class="section-title">Disclosure</div>
+                  <div class="col-md-12">
+                    <textarea class="form-control" rows="10" placeholder="Enter any medical disclosures..."></textarea>
+                  </div>
+                </div>
+              </div>
+
+              <div class="form-actions">
+                <button type="reset" class="btn-reset">Reset</button>
+                <button type="submit" class="btn-save primary">Save & Register</button>
+                <button type="button" class="btn-print">Print Blank Form</button>
+              </div>
+
+            </form>
+          </div>
+        </section>
+
+        <section id="page-inquiry" class="page" data-title="Inquiry" hidden>
+          <div class="card">
+            <h2>Inquiry</h2>
+            <div class="table-head" style="display:flex; justify-content:space-between; align-items:center;">
+              <div class="muted small">Showing 5 items per page</div>
+              <input id="inqSearch" placeholder="Search inquiries..." />
+            </div>
+            <table class="table">
+              <thead><tr><th>Inq No.</th><th>Date</th><th>Patient Name</th><th>Net Amount</th><th>Phone No</th><th>Action</th></tr></thead>
+              <tbody id="inquiryTbody"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <section id="page-bill" class="page" data-title="Bill List" hidden>
+           <div class="card">
+             <h2>Bill List</h2>
+             <table class="table">
+               <thead><tr><th>Inq No.</th><th>Date</th><th>Patient Name</th><th>Net Amount</th><th>Appointment</th><th>Pay Status</th><th>Action</th></tr></thead>
+               <tbody id="billTbody"></tbody>
+             </table>
+           </div>
+        </section>
+
+        <section id="page-collection" class="page" data-title="Collection" hidden>
+           <div class="card">
+             <h2>Collection List</h2>
+             <table class="table">
+               <thead><tr><th>Inq No.</th><th>Date</th><th>Patient Name</th><th>Mobile</th><th>Report Status</th><th>Action</th></tr></thead>
+               <tbody id="collectionTbody"></tbody>
+             </table>
+           </div>
+        </section>
+
+        <section id="page-mis" class="page" data-title="MIS Reports" hidden>
+           <div class="card"><h2>MIS Reports</h2>
+             <div id="misReportContent"></div>
+           </div>
+        </section>
+
+        <section id="page-settings" class="page" data-title="Settings" hidden>
+          <div class="card">
+             <h2>Settings</h2>
+             <div class="settings-grid" style="display:flex; gap:12px; align-items:center;">
+               <div class="avatar large" style="width:72px; height:72px; border-radius:12px;">A</div>
+               <div><div class="bold">Admin User</div><div class="muted">admin@eko.com</div></div>
+             </div>
+          </div>
+        </section>
+
+      </section>
+
+      <div class="footer-info">
+        <div class="muted">© EKO Diagnostics</div>
+        <div class="muted">System status: <span class="accent">Online</span></div>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    (function(){
+      
+      const navLinks = document.querySelectorAll(".nav-link");
+      const pages = document.querySelectorAll(".page");
+      const loginForm = document.getElementById("loginForm");
+      const loginScreen = document.getElementById("loginScreen");
+      const appShell = document.getElementById("appShell");
+      const loginError = document.getElementById("loginError");
+      const logoutBtn = document.getElementById("logoutBtn");
+      const demoFill = document.getElementById("demoFill");
+
+     
+      function showRoute(route) {
+        pages.forEach(page => {
+          page.hidden = page.id !== `page-${route}`;
+        });
+        navLinks.forEach(link => {
+          link.classList.toggle("active", link.dataset.route === route);
+        });
+        const pageEl = document.getElementById(`page-${route}`);
+        if (pageEl && pageEl.dataset.title) {
+          document.title = `EKO — ${pageEl.dataset.title}`;
+        }
+      }
+
+      function router() {
+        const isLoggedIn = localStorage.getItem("eko-auth") === "true";
+        if (!isLoggedIn) return;
+        let route = location.hash.replace("#", "");
+        if (!route) route = "dashboard";
+        
+        // Check if page exists, else fallback
+        const pageExists = document.getElementById(`page-${route}`);
+        if (!pageExists) {
+          location.hash = "#dashboard";
+          return;
+        }
+        showRoute(route);
+      }
+
+      
+      navLinks.forEach(link => {
+        link.addEventListener("click", (e) => {
+          const route = link.dataset.route;
+          if (route) {
+            e.preventDefault();
+            location.hash = `#${route}`;
+          }
+        });
+      });
+
+      window.addEventListener("hashchange", router);
+
+      
+      if (loginForm) {
+        loginForm.addEventListener("submit", (e) => {
+          e.preventDefault();
+          const user = document.getElementById("loginUser").value.trim();
+          const pass = document.getElementById("loginPass").value.trim();
+          if (user === "admin" && pass === "admin") {
+            localStorage.setItem("eko-auth", "true");
+            loginScreen.style.display = "none";
+            appShell.hidden = false;
+            if (window.initDashboard) window.initDashboard();
+            location.hash = "#dashboard";
+            router();
+          } else {
+            loginError.textContent = "Invalid username or password";
+          }
+        });
+      }
+
+      if (demoFill) {
+        demoFill.addEventListener("click", () => {
+          document.getElementById("loginUser").value = "admin";
+          document.getElementById("loginPass").value = "admin";
+        });
+      }
+
+      if (logoutBtn) {
+        logoutBtn.addEventListener("click", () => {
+          localStorage.removeItem("eko-auth");
+          appShell.hidden = true;
+          loginScreen.style.display = "flex";
+          location.hash = "";
+        });
+      }
+
+     
+      const addPatientBtn = document.getElementById('addPatientBtn');
+      if (addPatientBtn) {
+        addPatientBtn.addEventListener('click', () => {
+         
+          location.hash = "#patient";
+        });
+      }
+
+      
+      const isLoggedIn = localStorage.getItem("eko-auth") === "true";
+      if (isLoggedIn) {
+        loginScreen.style.display = "none";
+        appShell.hidden = false;
+        if (window.initDashboard) window.initDashboard();
+        router();
+      } else {
+        appShell.hidden = true;
+        loginScreen.style.display = "flex";
+      }
+    })();
+  </script>
+  
+  <script>
+    
+    window.initDashboard = function(){
+        
+        if(document.getElementById('samplesCount')) document.getElementById('samplesCount').textContent = "65";
+        if(document.getElementById('pendingCount')) document.getElementById('pendingCount').textContent = "12";
+        if(document.getElementById('completedCount')) document.getElementById('completedCount').textContent = "53";
+        if(document.getElementById('processingCount')) document.getElementById('processingCount').textContent = "8";
+        if(document.getElementById('pendingCountSmall')) document.getElementById('pendingCountSmall').textContent = "12";
+        if(document.getElementById('completedCountSmall')) document.getElementById('completedCountSmall').textContent = "53";
+        if(document.getElementById('revenueValue')) document.getElementById('revenueValue').textContent = "₹72,450";
+
+        
+        try {
+          const ctx = document.getElementById('revenueCanvas').getContext('2d');
+          const labels = generateLastNDays(7); // last 7 days labels
+          const revenueData = [8200, 9100, 7600, 10300, 9500, 11200, 12450]; // sample numbers
+          // Destroy old chart if exists
+          if(window._revenueChart) window._revenueChart.destroy();
+          window._revenueChart = new Chart(ctx, {
+            type: 'line',
+            data: {
+              labels,
+              datasets: [{
+                label: 'Daily Revenue (₹)',
+                data: revenueData,
+                fill: true,
+                tension: 0.35,
+                borderWidth: 2,
+                borderColor: '#0d6efd',
+                backgroundColor: 'rgba(13,110,253,0.12)',
+                pointRadius: 4,
+                pointHoverRadius: 6,
+              }]
+            },
+            options: {
+              responsive: true,
+              maintainAspectRatio: false,
+              plugins: {
+                legend: { display: false },
+                tooltip: {
+                  callbacks: {
+                    label: function(context) {
+                      const val = context.raw;
+                      return '₹' + numberWithCommas(val);
+                    }
+                  }
+                }
+              },
+              scales: {
+                y: {
+                  beginAtZero: true,
+                  ticks: {
+                    callback: function(value) { return '₹' + value; }
+                  }
+                },
+                x: {
+                  grid: { display: false }
+                }
+              }
+            }
+          });
+        } catch (e) {
+          console.warn('Chart render failed', e);
+        }
+
+        
+        const inquiries = [
+          { id: 'INQ-1001', date: '2026-01-28', name: 'Anita Bose', amount: 450, phone: '9876543210' },
+          { id: 'INQ-1002', date: '2026-01-28', name: 'Rohit Sharma', amount: 1200, phone: '9123456780' },
+          { id: 'INQ-1003', date: '2026-01-27', name: 'Priya Sen', amount: 900, phone: '9988776655' },
+          { id: 'INQ-1004', date: '2026-01-26', name: 'Kamal Das', amount: 150, phone: '9001122334' },
+          { id: 'INQ-1005', date: '2026-01-25', name: 'Meena Roy', amount: 300, phone: '9900112233' },
+        ];
+
+        const bills = [
+          { id: 'BILL-2001', date: '2026-01-28', name: 'Anita Bose', amount: 450, appointment: '2026-01-30', status: 'Paid' },
+          { id: 'BILL-2002', date: '2026-01-27', name: 'Rohit Sharma', amount: 1200, appointment: '2026-01-27', status: 'Due' },
+          { id: 'BILL-2003', date: '2026-01-26', name: 'Priya Sen', amount: 900, appointment: '2026-01-26', status: 'Paid' },
+          { id: 'BILL-2004', date: '2026-01-25', name: 'Kamal Das', amount: 150, appointment: '2026-01-25', status: 'Cancelled' },
+          { id: 'BILL-2005', date: '2026-01-24', name: 'Meena Roy', amount: 300, appointment: '2026-01-24', status: 'Due' },
+        ];
+
+        const collections = [
+          { id: 'COL-3001', date: '2026-01-28', name: 'Anita Bose', mobile: '9876543210', status: 'Report Ready' },
+          { id: 'COL-3002', date: '2026-01-27', name: 'Rohit Sharma', mobile: '9123456780', status: 'Processing' },
+          { id: 'COL-3003', date: '2026-01-27', name: 'Priya Sen', mobile: '9988776655', status: 'Collected' },
+          { id: 'COL-3004', date: '2026-01-26', name: 'Kamal Das', mobile: '9001122334', status: 'Sample Rejected' },
+          { id: 'COL-3005', date: '2026-01-25', name: 'Meena Roy', mobile: '9900112233', status: 'Report Ready' },
+        ];
+
+       
+        const inquiryTbody = document.getElementById('inquiryTbody');
+        if(inquiryTbody) {
+          inquiryTbody.innerHTML = inquiries.map(i => {
+            return `<tr>
+              <td>${i.id}</td>
+              <td>${i.date}</td>
+              <td>${i.name}</td>
+              <td>₹${numberWithCommas(i.amount)}</td>
+              <td>${i.phone}</td>
+              <td><button class="btn ghost" onclick="alert('Open inquiry ${i.id}')">Open</button></td>
+            </tr>`;
+          }).join('');
+        }
+
+        
+        const billTbody = document.getElementById('billTbody');
+        if(billTbody) {
+          billTbody.innerHTML = bills.map(b => {
+            return `<tr>
+              <td>${b.id}</td>
+              <td>${b.date}</td>
+              <td>${b.name}</td>
+              <td>₹${numberWithCommas(b.amount)}</td>
+              <td>${b.appointment}</td>
+              <td>${b.status}</td>
+              <td><button class="btn ghost" onclick="alert('Open bill ${b.id}')">View</button></td>
+            </tr>`;
+          }).join('');
+        }
+
+        
+        const collectionTbody = document.getElementById('collectionTbody');
+        if(collectionTbody) {
+          collectionTbody.innerHTML = collections.map(c => {
+            return `<tr>
+              <td>${c.id}</td>
+              <td>${c.date}</td>
+              <td>${c.name}</td>
+              <td>${c.mobile}</td>
+              <td>${c.status}</td>
+              <td><button class="btn ghost" onclick="alert('Open collection ${c.id}')">Action</button></td>
+            </tr>`;
+          }).join('');
+        }
+
+        
+        const misDiv = document.getElementById('misReportContent');
+        if(misDiv) {
+          misDiv.innerHTML = `
+            <div style="display:flex; gap:12px; flex-wrap:wrap;">
+              <div style="flex:1; min-width:220px; background:rgba(255,255,255,0.02); padding:12px; border-radius:8px;">
+                <div class="muted">Total Patients (Month)</div>
+                <div style="font-weight:700; font-size:1.4rem; margin-top:6px;">1,240</div>
+                <div class="small muted">Compared to last month: +6.4%</div>
+              </div>
+              <div style="flex:1; min-width:220px; background:rgba(255,255,255,0.02); padding:12px; border-radius:8px;">
+                <div class="muted">Total Revenue (Month)</div>
+                <div style="font-weight:700; font-size:1.4rem; margin-top:6px;">₹342,900</div>
+                <div class="small muted">Compared to last month: +4.2%</div>
+              </div>
+              <div style="flex:1; min-width:220px; background:rgba(255,255,255,0.02); padding:12px; border-radius:8px;">
+                <div class="muted">Avg Turnaround</div>
+                <div style="font-weight:700; font-size:1.4rem; margin-top:6px;">18 hrs</div>
+                <div class="small muted">Target: 24 hrs</div>
+              </div>
+            </div>
+            <div style="margin-top:12px; background:rgba(255,255,255,0.02); padding:12px; border-radius:8px;">
+              <h4 style="margin:0 0 8px 0;">Recent Alerts</h4>
+              <ul style="margin:0; padding-left:18px;">
+                <li class="muted">3 tests flagged with irregular values on 2026-01-27</li>
+                <li class="muted">Inventory low: Rapid test kits (order recommended)</li>
+              </ul>
+            </div>
+          `;
+        }
+    };
+
+    
+    function numberWithCommas(x) {
+      if (x === null || x === undefined) return x;
+      return x.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+    }
+
+    function generateLastNDays(n){
+      const arr = [];
+      for(let i = n-1; i >= 0; i--){
+        const d = new Date();
+        d.setDate(d.getDate() - i);
+       
+        const opts = { month: 'short', day: 'numeric' };
+        arr.push(d.toLocaleDateString('en-GB', opts));
+      }
+      return arr;
+    }
+
+    
+    document.addEventListener('DOMContentLoaded', () => {
+      
+      if(localStorage.getItem('eko-auth') === 'true') {
+        window.initDashboard();
+      } else {
+       
+        window.initDashboard();
+      }
+
+   
+      const uploadTrigger = document.getElementById('uploadTrigger');
+      if(uploadTrigger){
+        uploadTrigger.addEventListener('click', () => alert('Image upload dialog (demo)'));
+      }
+      const captchaRefresh = document.getElementById('captchaRefresh');
+      if(captchaRefresh){
+        captchaRefresh.addEventListener('click', () => {
+          const newCap = Math.random().toString(36).substring(2,7).toUpperCase();
+          document.getElementById('captchaBox').textContent = newCap;
+        });
+      }
+      const verifyCaptchaBtn = document.getElementById('verifyCaptchaBtn');
+      if(verifyCaptchaBtn){
+        verifyCaptchaBtn.addEventListener('click', () => {
+          const entered = document.getElementById('captchaInput').value.trim().toUpperCase();
+          const actual = document.getElementById('captchaBox').textContent.trim();
+          if(entered && entered === actual) alert('Captcha verified');
+          else alert('Captcha mismatch');
+        });
+      }
+    });
+  </script>
+</body>
+</html>
